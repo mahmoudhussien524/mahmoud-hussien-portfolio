@@ -312,16 +312,14 @@ html.intro main,html.intro .nav,html.intro .water,html.intro .cduck{display:none
 .sbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1)}
 .sr.on .sbody{grid-template-rows:1fr}
 .sbody>div{overflow:hidden}
-.sin{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 clamp(8px,1.4vw,18px) clamp(22px,2.6vw,30px);color:#111}
+.sin{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 200px;gap:18px;padding:0 clamp(8px,1.4vw,18px) clamp(22px,2.6vw,30px);color:#111}
 .sin p{margin:0;font-size:16px;line-height:1.7;grid-column:2}
 .stools{grid-column:3;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
 .stools i{font-style:normal;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.12)}
-.smedia{display:none}
-.sfloat{position:fixed;left:0;top:0;width:200px;aspect-ratio:4/5;border-radius:20px;overflow:hidden;pointer-events:none;z-index:40;opacity:0;scale:.6;rotate:-6deg;transition:opacity .35s,scale .5s cubic-bezier(.3,1.4,.5,1),rotate .5s;box-shadow:0 30px 60px -25px rgba(0,0,0,.55)}
-.sfloat.on{opacity:1;scale:1;rotate:-3deg}
-.sfloat img,.sfloat video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.smedia{grid-column:4;grid-row:1;aspect-ratio:4/3;border-radius:16px;overflow:hidden;box-shadow:0 14px 30px -16px rgba(0,0,0,.45)}.smedia img{width:100%;height:100%;object-fit:cover;display:block;scale:1.08;transition:scale .9s cubic-bezier(.2,.8,.2,1)}.sr.on .smedia img{scale:1}
 .snote{margin-top:18px;font-size:13px;color:var(--mut)}
-@media(hover:none),(max-width:760px){.sfloat{display:none}.smedia{display:block;grid-column:1/-1;aspect-ratio:16/10;border-radius:18px;overflow:hidden;position:relative}.smedia img{width:100%;height:100%;object-fit:cover}}
+@media(max-width:960px){.sin{grid-template-columns:56px minmax(0,1fr) 170px}.stools{grid-column:2}.smedia{grid-column:3;grid-row:1/span 2}}
+@media(max-width:760px){.smedia{grid-column:1/-1;grid-row:auto;aspect-ratio:16/10}}
 @media(max-width:760px){.sbtn{grid-template-columns:36px minmax(0,1fr) 40px;gap:10px}.sstat{display:none}.sarr{width:40px;height:40px}.sin{grid-template-columns:1fr;gap:12px}.sin p,.stools{grid-column:1}}
 </style>
 <section id="services" class="svc">
@@ -331,7 +329,6 @@ html.intro main,html.intro .nav,html.intro .water,html.intro .cduck{display:none
   </div>
   <div class="slist" id="slist"></div>
   <p class="snote" data-t="sNote"></p>
-  <div class="sfloat" id="sfloat"></div>
 </section>
 <style>
 .skl{padding:clamp(60px,8vw,110px) max(4vw,16px);max-width:1320px;margin:auto}
@@ -764,20 +761,17 @@ const S=[
   ar:{n:"إنقاذ الصفحات",s:"فك الحظر",p:"أتعامل مع مشاكل الصفحات: فك الحظر، وتفعيل الأرباح، وترتيب الصفحة من جديد. مثل صفحة فيردي التي رجعت للعمل ووصلت لأكثر من 16K تفاعل.",t:["فك الحظر","تفعيل الأرباح","ترتيب الصفحة"]},
   en:{n:"Page recovery",s:"restrictions lifted",p:"I fix page problems: lifting restrictions, enabling monetisation and rebuilding the page, like Verdi, back in action with 16K+ engagements.",t:["Restriction removal","Monetisation","Page clean-up"]}}
 ];
-const slist=document.getElementById("slist"),sfl=document.getElementById("sfloat");let sOpen=-1;
+const slist=document.getElementById("slist");let sOpen=-1;
 function renderSvc(){const L=lang;
  slist.innerHTML=S.map((x,i)=>{const t=x[L];return `<div class="sr" data-i="${i}"><button class="sbtn" aria-expanded="false"><span class="snum">${String(i+1).padStart(2,"0")}</span><span class="sname">${esc(t.n)}</span><span class="sstat">${esc(x.stat)}<small>${esc(t.s)}</small></span><span class="sarr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button>
  <div class="sbody"><div><div class="sin"><div class="smedia"><img src="${x.img}" alt="" loading="lazy"></div><p>${esc(t.p)}</p><div class="stools">${t.t.map(z=>`<i>${esc(z)}</i>`).join("")}</div></div></div></div></div>`}).join("");
  sOpen=-1;sio&&slist.querySelectorAll(".sr").forEach(r=>sio.observe(r));}
-function openSvc(i){slist.querySelectorAll(".sr").forEach((r,j)=>{const on=j===i;r.classList.toggle("on",on);r.querySelector(".sbtn").setAttribute("aria-expanded",on)});sOpen=i;
- if(i<0){sfl.classList.remove("on");return}const x=S[i];sfl.innerHTML=`<img src="${x.img}" alt="">${x.vid?`<video src="${x.vid}" muted loop playsinline autoplay></video>`:""}`;const v=sfl.querySelector("video");if(v){v.style.opacity=0;v.onplaying=()=>v.style.opacity=1;v.play().catch(()=>{})}
- if(matchMedia("(hover:hover)").matches&&!mob())sfl.classList.add("on")}
-let sx=0,sy=0,fx=0,fy=0;
-slist.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;sx=e.clientX;sy=e.clientY;const r=e.target.closest(".sr");if(r&&+r.dataset.i!==sOpen)openSvc(+r.dataset.i)});
+function openSvc(i){slist.querySelectorAll(".sr").forEach((r,j)=>{const on=j===i;r.classList.toggle("on",on);r.querySelector(".sbtn").setAttribute("aria-expanded",on)});sOpen=i}
+
+slist.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=e.target.closest(".sr");if(r&&+r.dataset.i!==sOpen)openSvc(+r.dataset.i)});
 slist.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")openSvc(-1)});
 slist.addEventListener("click",e=>{const b=e.target.closest(".sbtn");if(!b)return;const i=+b.parentElement.dataset.i;if(matchMedia("(hover:hover)").matches&&!mob())return;openSvc(sOpen===i?-1:i)});
 slist.addEventListener("focusin",e=>{const r=e.target.closest(".sr");if(r&&e.target.matches(":focus-visible"))openSvc(+r.dataset.i)});
-(function fl(){fx+=(sx-fx)*.14;fy+=(sy-fy)*.14;const dx=R.dir==="rtl"?-250:50;sfl.style.transform=`translate(${fx+dx}px,${fy-125}px)`;requestAnimationFrame(fl)})();
 const sio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.style.transitionDelay=(+en.target.dataset.i%7*60)+"ms";en.target.classList.add("in");sio.unobserve(en.target)}}),{threshold:.2});
 const svs=document.getElementById("services");new IntersectionObserver((es,o)=>es.forEach(en=>{if(en.isIntersecting){svs.classList.add("in");o.disconnect()}}),{threshold:.3}).observe(svs.querySelector(".shead"));
 /* skills */
